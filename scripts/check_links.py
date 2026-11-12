@@ -61,6 +61,7 @@ class _HtmlLinks(HTMLParser):
 
 def check(root: Path) -> list[str]:
     errors = []
+    markdown_anchors: dict[Path, set[str]] = {}
     for source in markdown_sources(root):
         try: text = source.read_text(encoding='utf-8')
         except (OSError,UnicodeError) as error:
@@ -90,7 +91,11 @@ def check(root: Path) -> list[str]:
             if not target.is_file():
                 errors.append(f'{source.relative_to(root)}: missing {link}')
             elif parts.fragment and target.suffix.lower() in {'.md','.markdown'}:
-                try: found = anchors(target.read_text(encoding='utf-8'))
+                try:
+                    key = target.resolve()
+                    if key not in markdown_anchors:
+                        markdown_anchors[key] = anchors(target.read_text(encoding='utf-8'))
+                    found = markdown_anchors[key]
                 except (OSError,UnicodeError) as error:
                     errors.append(f'{source.relative_to(root)}: unreadable target {link}: {error}'); continue
                 if unquote(parts.fragment) not in found: errors.append(f'{source.relative_to(root)}: missing anchor {link}')
