@@ -63,7 +63,7 @@ def check(root: Path) -> list[str]:
     errors = []
     markdown_anchors: dict[Path, set[str]] = {}
     for source in markdown_sources(root):
-        try: text = source.read_text(encoding='utf-8')
+        try: text = source.read_text(encoding='utf-8-sig')
         except (OSError,UnicodeError) as error:
             errors.append(f'{source.relative_to(root)}: unreadable Markdown: {error}'); continue
         text = without_fences(text)
@@ -94,7 +94,7 @@ def check(root: Path) -> list[str]:
                 try:
                     key = target.resolve()
                     if key not in markdown_anchors:
-                        markdown_anchors[key] = anchors(target.read_text(encoding='utf-8'))
+                        markdown_anchors[key] = anchors(target.read_text(encoding='utf-8-sig'))
                     found = markdown_anchors[key]
                 except (OSError,UnicodeError) as error:
                     errors.append(f'{source.relative_to(root)}: unreadable target {link}: {error}'); continue
