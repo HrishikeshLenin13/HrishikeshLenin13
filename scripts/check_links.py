@@ -62,6 +62,14 @@ class _HtmlLinks(HTMLParser):
 def check(root: Path) -> list[str]:
     errors = []
     markdown_anchors: dict[Path, set[str]] = {}
+    svg_anchors: dict[Path, set[str]] = {}
+
+    def svg_ids(path: Path) -> set[str]:
+        key = path.resolve()
+        if key not in svg_anchors:
+            svg_anchors[key] = {node.attrib['id'] for node in ET.parse(path).iter() if 'id' in node.attrib}
+        return svg_anchors[key]
+
     for source in markdown_sources(root):
         try: text = source.read_text(encoding='utf-8-sig')
         except (OSError,UnicodeError) as error:
@@ -100,13 +108,13 @@ def check(root: Path) -> list[str]:
                     errors.append(f'{source.relative_to(root)}: unreadable target {link}: {error}'); continue
                 if unquote(parts.fragment) not in found: errors.append(f'{source.relative_to(root)}: missing anchor {link}')
             elif parts.fragment and target.suffix.lower() == '.svg':
-                try: ids = {element.attrib['id'] for element in ET.parse(target).iter() if 'id' in element.attrib}
+                try: ids = svg_ids(target)
                 except (ET.ParseError,OSError) as error:
                     errors.append(f'{source.relative_to(root)}: invalid SVG target {link}: {error}'); continue
                 if unquote(parts.fragment) not in ids: errors.append(f'{source.relative_to(root)}: missing SVG anchor {link}')
     for source in sorted((root / 'assets').glob('*.svg')):
         try:
-            ET.parse(source)
+            svg_ids(source)
         except (ET.ParseError,OSError) as error:
             errors.append(f'{source.relative_to(root)}: invalid SVG: {error}')
     return errors
