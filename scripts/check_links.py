@@ -122,11 +122,18 @@ def check(root: Path) -> list[str]:
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument('--json', action='store_true', help='emit machine-readable diagnostics')
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument('--json', action='store_true', help='emit machine-readable diagnostics')
+    output.add_argument('--quiet', action='store_true', help='print diagnostics only on failure')
     args=parser.parse_args(argv)
     if not args.root.is_dir(): parser.error('root must be a directory')
     errors=check(args.root.resolve())
-    print(json.dumps({'ok':not errors,'errors':errors}) if args.json else ('\n'.join(errors) if errors else 'Local links and SVG assets are valid.'))
+    if args.json:
+        print(json.dumps({'ok': not errors, 'errors': errors}))
+    elif errors:
+        print('\n'.join(errors))
+    elif not args.quiet:
+        print('Local links and SVG assets are valid.')
     return int(bool(errors))
 
 if __name__ == '__main__':

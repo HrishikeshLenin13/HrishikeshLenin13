@@ -48,7 +48,7 @@ python3 scripts/check_links.py
 python3 -m unittest discover -s tests -v
 ```
 
-The checker uses the standard library and does not contact linked websites or collect visitor data.
+The checker uses the standard library and runs offline. Use `--quiet` in scripts to suppress the success message and keep failure diagnostics. Use `--json` when another tool needs structured output.
 
 ## Developer resources
 
